@@ -263,7 +263,7 @@ const _GAME_ICON_RULES := [
 	["back", "home"], ["sound", "sound_on"], ["music", "music"], ["level", "level"],
 ]
 
-func style_game_button(b: Button, colour: String = "") -> void:
+func style_game_button(b: Button, colour: String = "", compact: bool = false) -> void:
 	if colour == "":
 		colour = {"accent": "green", "primary": "green", "secondary": "blue", "danger": "red"}.get(b.get_meta("variant", "primary"), "blue")
 	var s := _tex_button_styles("game_ui/btn_" + colour, Color.WHITE, Color.WHITE, Vector4(22, 6, 24, 10))
@@ -273,12 +273,12 @@ func style_game_button(b: Button, colour: String = "") -> void:
 	for key in ["icon_normal_color", "icon_hover_color", "icon_pressed_color", "icon_focus_color", "icon_hover_pressed_color"]:
 		b.add_theme_color_override(key, Color.WHITE)
 	b.add_theme_font_override("font", font_heading)
-	b.add_theme_font_size_override("font_size", 17)
+	b.add_theme_font_size_override("font_size", 14 if compact else 17)
 	b.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.5))
-	b.add_theme_constant_override("outline_size", 6)
-	b.add_theme_constant_override("icon_max_width", 26)
+	b.add_theme_constant_override("outline_size", 4 if compact else 6)
+	b.add_theme_constant_override("icon_max_width", 20 if compact else 26)
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	b.custom_minimum_size.y = maxf(b.custom_minimum_size.y, 54.0)
+	b.custom_minimum_size.y = 38.0 if compact else maxf(b.custom_minimum_size.y, 54.0)
 	var low := b.text.to_lower()
 	for r in _GAME_ICON_RULES:
 		if low.contains(r[0]):
@@ -458,14 +458,14 @@ func _add_button_motion(b: Button) -> void:
 
 ## "Sound: On" / "Music: On" toggle buttons (state lives in Sfx).
 ## game = true: chunky game-style buttons with the colourful game icons.
-func make_sound_toggles(game: bool = false) -> HBoxContainer:
+func make_sound_toggles(game: bool = false, compact: bool = false) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	var sound_btn := make_secondary_button("Sound")
 	var music_btn := make_secondary_button("Music")
 	if game:
-		style_game_button(sound_btn, "blue")
-		style_game_button(music_btn, "blue")
+		style_game_button(sound_btn, "blue", compact)
+		style_game_button(music_btn, "blue", compact)
 	sound_btn.tooltip_text = "All sounds on/off (M key)"
 	music_btn.tooltip_text = "Background music on/off"
 	var set_icon := func(b: Button, ui_name: String, game_name: String):
@@ -473,8 +473,9 @@ func make_sound_toggles(game: bool = false) -> HBoxContainer:
 		if tx != null:
 			b.icon = tx
 	var refresh := func():
-		sound_btn.text = "Sound: %s" % ("On" if Sfx.sound_on else "Off")
-		music_btn.text = "Music: %s" % ("On" if Sfx.music_on else "Off")
+		# compact = icon only (the icon changes with the state; the tooltip names it)
+		sound_btn.text = "" if compact else "Sound: %s" % ("On" if Sfx.sound_on else "Off")
+		music_btn.text = "" if compact else "Music: %s" % ("On" if Sfx.music_on else "Off")
 		music_btn.disabled = not Sfx.sound_on
 		set_icon.call(sound_btn, "sound_on" if Sfx.sound_on else "sound_off", "sound_on" if Sfx.sound_on else "sound_off")
 		set_icon.call(music_btn, "music_on" if Sfx.music_on else "music_off", "music")

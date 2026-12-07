@@ -24,6 +24,8 @@ const GAMES := [
 	{"name": "login", "scene": "res://scenes/login/login.tscn", "start": "", "extra_frames": 3},
 	{"name": "assessment", "scene": "res://scenes/assessment/assessment.tscn", "start": ""},
 	{"name": "diagnostics", "scene": "res://main.tscn", "start": ""},
+	{"name": "setup", "scene": "res://scenes/mobbo_setup/mobbo_setup.tscn", "start": ""},
+	{"name": "developer", "scene": "res://scenes/developer/developer.tscn", "start": ""},
 ]
 
 var _t := 0.0

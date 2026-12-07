@@ -27,8 +27,8 @@ const _CAPTION_ICONS := {"time": "game_ui/icon_clock", "level": "game_ui/icon_le
 func _build(text: String, icon_name: String) -> void:
 	if UiTheme.has_art("game_ui/chip_gold"):
 		# Gold-rimmed game chip (generated art), nine-slice.
-		add_theme_stylebox_override("panel", UiTheme.tex_box("game_ui/chip_gold", Vector4(26, 8, 30, 10)))
-		custom_minimum_size = Vector2(124, 58)
+		add_theme_stylebox_override("panel", UiTheme.tex_box("game_ui/chip_gold", Vector4(22, 6, 26, 8)))
+		custom_minimum_size = Vector2(104, 52)
 	else:
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = UiTheme.COLOR_SURFACE
@@ -54,21 +54,21 @@ func _build(text: String, icon_name: String) -> void:
 		icon.texture = tx
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.custom_minimum_size = Vector2(30, 30)
+		icon.custom_minimum_size = Vector2(24, 24)
 		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(icon)
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", -4)
+	col.add_theme_constant_override("separation", -5)
 	row.add_child(col)
 	_caption = Label.new()
 	_caption.uppercase = true
 	_caption.add_theme_font_override("font", UiTheme.font_eyebrow)
-	_caption.add_theme_font_size_override("font_size", 11)
+	_caption.add_theme_font_size_override("font_size", 10)
 	_caption.add_theme_color_override("font_color", UiTheme.COLOR_MUTED_TEXT)
 	col.add_child(_caption)
 	_value = Label.new()
 	_value.add_theme_font_override("font", UiTheme.font_heading)
-	_value.add_theme_font_size_override("font_size", 26)
+	_value.add_theme_font_size_override("font_size", 20)
 	_value.add_theme_color_override("font_color", UiTheme.COLOR_YELLOW)
 	col.add_child(_value)
 

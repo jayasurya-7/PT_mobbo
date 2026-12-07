@@ -23,11 +23,15 @@ config/icon="res://sprites/logo/app_icon.png"
 
 UiTheme="*res://scripts/ui/ui_theme.gd"
 Sfx="*res://scripts/ui/sfx.gd"
+Services="*res://scripts/core/services.gd"
+NeuroDash="*res://scripts/core/neurodash.gd"
 SessionPaths="*res://scripts/core/session_paths.gd"
+PatientRecords="*res://scripts/core/patient_records.gd"
 AppConfig="*res://scripts/core/app_config.gd"
 AppData="*res://scripts/core/app_data.gd"
 BoardData="*res://scripts/core/board_data.gd"
 SerialLink="*res://scripts/core/serial_link.gd"
+KeyboardSim="*res://scripts/core/keyboard_sim.gd"
 
 [display]
 

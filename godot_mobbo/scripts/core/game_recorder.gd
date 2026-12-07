@@ -29,9 +29,10 @@ func start(p_game_name: String, raw_prop: String, game_prop: String, header: Str
 	var stamp := SessionPaths.file_stamp()
 	var raw_dir: String = SessionPaths.get(raw_prop)
 	var game_dir: String = SessionPaths.get(game_prop)
-	BoardData.start_trial_log(raw_dir.path_join("%s_%s" % [game_name, stamp]), trial)
+	var raw_file := BoardData.start_trial_log(raw_dir.path_join("%s_%s" % [game_name, stamp]), trial)
 	_game_log = MoBBoDataLogger.new(game_dir.path_join("%s_%s-%d.csv" % [game_name, stamp, trial]), header)
 	_start_ms = Time.get_ticks_msec()
+	PatientRecords.begin_trial(game_name, raw_file)
 	SessionPaths.log_event("%s trial %d started" % [game_name, trial])
 
 ## One game-state line (no trailing newline needed).
@@ -48,3 +49,4 @@ func stop(reason: String = "finished") -> void:
 	_game_log = null
 	BoardData.stop_trial_log()
 	SessionPaths.log_event("%s %s, game data saved: %s" % [game_name, reason, fname])
+	PatientRecords.finish_trial()  # one sessions.csv row, then the server upload

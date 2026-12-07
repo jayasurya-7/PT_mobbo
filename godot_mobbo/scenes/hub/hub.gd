@@ -6,6 +6,7 @@ extends Control
 
 const LOGIN_SCENE := "res://scenes/login/login.tscn"
 const BOARD_MONITOR_SCENE := "res://main.tscn"
+const DEVELOPER_SCENE := "res://scenes/developer/developer.tscn"
 
 ## scene_path = "" means "not ported yet" -> button stays disabled.
 ## Crashy Racing and Space Shooter (vendored third-party asset-store kits in
@@ -19,12 +20,9 @@ const GAME_ENTRIES := [
 	{"label": "Weight Shifting", "card": "weight_shifting", "row": 0, "scene": "res://scenes/weight_shifting/weight_shifting.tscn"},
 	{"label": "Sit Assessment", "card": "sit_assessment", "row": 1, "scene": "res://scenes/assessment/assessment.tscn"},
 	{"label": "Stepper", "card": "stepper", "row": 1, "scene": ""},
+	{"label": "MoBBo Setup", "card": "stepper", "row": 1, "scene": "res://scenes/mobbo_setup/mobbo_setup.tscn"},
 	# Unity's sensory_assess.cs was an empty stub -- nothing to port yet.
-	{"label": "Sensory Integration Test", "scene": ""},
-	{"label": "MoBBo Setup", "scene": "res://scenes/mobbo_setup/mobbo_setup.tscn"},
-	{"label": "User Info", "scene": ""},
 	{"label": "Sensory Integration", "card": "locked", "row": 1, "scene": ""},
-	{"label": "Board Setup / Test", "card": "locked", "row": 1, "scene": ""},
 	{"label": "User Info", "card": "locked", "row": 1, "scene": ""},
 ]
 const CARD_W := [272.0, 206.0]
@@ -32,6 +30,7 @@ const CARD_W := [272.0, 206.0]
 var patient_label: Label
 var connection_label: Label
 var auto_button: Button
+var game_cards: Array = []
 
 func _ready() -> void:
 	theme = UiTheme.theme
@@ -95,6 +94,8 @@ func _ready() -> void:
 		else:
 			card.pressed.connect(func(): get_tree().change_scene_to_file(entry.scene))
 		rows[entry.row].add_child(card)
+		if entry.scene != "":
+			game_cards.append(card)
 
 	var utility_row := HBoxContainer.new()
 	utility_row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -111,6 +112,17 @@ func _ready() -> void:
 
 	utility_row.add_child(UiTheme.make_sound_toggles())
 
+	var dev_btn := UiTheme.make_secondary_button("Server / Developer")
+	dev_btn.visible = Services.advanced
+	dev_btn.pressed.connect(func(): get_tree().change_scene_to_file(DEVELOPER_SCENE))
+	utility_row.add_child(dev_btn)
+	Services.advanced_changed.connect(func(): dev_btn.visible = Services.advanced)
+
+	# Another laptop took this patient: no more trials from here.
+	NeuroDash.lock_lost.connect(func(_holder): _block_trials())
+	if Services.session_lost:
+		_block_trials()
+
 	var logout_btn := UiTheme.make_destructive_button("Logout")
 	logout_btn.pressed.connect(_logout)
 	utility_row.add_child(logout_btn)
@@ -122,6 +134,11 @@ func _ready() -> void:
 	SerialLink.auto_connect_finished.connect(func(_ok, _l, _r):
 		auto_button.disabled = false
 		auto_button.text = "Auto connect")
+
+func _block_trials() -> void:
+	for card in game_cards:
+		card.disabled = true
+	UiTheme.set_status(connection_label, "this patient is being trained on another laptop. Log out and in again.", "error")
 
 func _connection_text() -> String:
 	if SerialLink.left_port != "" or SerialLink.right_port != "":
@@ -140,4 +157,6 @@ func _on_auto_connect_pressed() -> void:
 
 func _logout() -> void:
 	AppData.stop_session()
+	PatientRecords.end_patient()
+	Services.logout()
 	get_tree().change_scene_to_file(LOGIN_SCENE)

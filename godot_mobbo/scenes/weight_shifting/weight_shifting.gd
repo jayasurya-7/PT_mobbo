@@ -37,7 +37,7 @@ var _next_row_s := 0.0
 func _on_record_pressed() -> void:
 	if recorder.active:
 		recorder.stop("finished")
-		record_button.text = "Start recording"
+		record_button.text = "Start trial"
 		Sfx.play("rec_stop")
 		return
 	trial_count += 1
@@ -69,9 +69,10 @@ func _ready() -> void:
 	# ball's bounds come from arena.size, so the slot only centres it.
 	arena = TiltArena.new()
 	arena.custom_minimum_size = Vector2(500, 320)
+	arena.size_flags_vertical = Control.SIZE_EXPAND_FILL  # fill the screen
 	hud.arena_slot.add_child(arena)
 
-	record_button = UiTheme.make_accent_button("Start recording")
+	record_button = UiTheme.make_accent_button("Start trial")
 	record_button.pressed.connect(_on_record_pressed)
 	hud.buttons.add_child(record_button)
 	var down_btn := UiTheme.make_secondary_button("Level Down")

@@ -322,6 +322,21 @@ The app's entry point is `scenes/login/login.tscn` (`project.godot`'s `run/main_
   touch targets, spacing, and color semantics (primary/accent/destructive/secondary) stay
   consistent across every screen.
 
+- **NeuroDash server link (2026-12-06)** -- ported from the MARS app's `neurodash.gd`/`services.gd` (autoloads
+  `Services`, `NeuroDash` in `scripts/core/`; settings in `user://application.cfg`, off by default). `PatientRecords`
+  (autoload) writes `Trail_data/<id>/sessions/sessions.csv` (exact 24-column MARS format, one row per game trial,
+  appended from `GameRecorder.stop()`; result columns the boards don't produce stay empty) and `configdata.csv`
+  (HomerID = hospital no.), then calls `Services.trial_ended()` -> upload. Login claims the patient on the server
+  (one laptop per patient, fails open), has a Refresh patient-list button + suggestions; server-assigned patients are
+  auto-added to the master list. Hidden developer screen (`scenes/developer/`, Ctrl+Shift+X reveals its button on
+  login/hub): server address, Test connection, device/laptop names, fetch/send now. The MARS local agent and legacy
+  uploader were dropped. Default device name `MOBBO`, default server in `neurodash.gd` is the MARS one -- set yours.
+  Test: `tests/patient_records_test.gd`.
+
+- **Keyboard board simulator (2026-12-06)** -- autoload `KeyboardSim` (`scripts/core/keyboard_sim.gd`): F9 toggles fake boards,
+  arrows/WASD lean (Shift = more, R = centre, [ ] = weight). It feeds `SerialLink`/`BoardData` like real packets
+  (works in both board layouts), so games, raw logs and `sessions.csv` run without hardware. Test: `tests/keyboard_sim_test.gd`.
+
 **Not started:** stepper (blocked — see below — though the Top/Bottom layout in MoBBo Setup now provides the front/back board arrangement it needs), and user info.
 `_CrashyRacing`/`Space Shooter` are out of scope entirely (not just deferred). `AppConfig`/the UDP
 `MoBBoGrid` layer still aren't exercised by any real scene.

@@ -38,9 +38,32 @@
 /Trial_*_Data_*.csv
 /Trial_*_Data_*.ldt
 /godot_mobbo/.godot/
+/godot_mobbo/.import/
+/godot_mobbo/export_credentials.cfg
+/godot_mobbo/*.translation
+/build/
+/godot_mobbo/tests/test_data/
+/godot_mobbo/tests/screenshots/
+mono_crash.*
 *.apk
+*.aab
 *.unitypackage
 *.private
 *.private.meta
+# Python / tooling / local assistant files
+__pycache__/
+*.py[cod]
+/graphify-out/
+/.claude/settings.local.json
+*.log
+/*.bak
+*~
+*.swp
+
 .DS_Store
 Thumbs.db
+Desktop.ini
+
+# Godot temporary DLL copies and local DLL backups
+~*.dll
+*.dll.*.bak

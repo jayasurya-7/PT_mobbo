@@ -37,13 +37,24 @@ func _ready() -> void:
     panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     scroll.add_child(panel)
 
-    var eyebrow := UiTheme.make_eyebrow("Hardware  ·  serial link")
-    eyebrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    panel.add_child(eyebrow)
-    panel.add_child(UiTheme.make_heading("Board Diagnostics"))
-    status = UiTheme.make_muted_label("Press Auto connect, or pick the two ports and press Connect.")
+    # Same header as Sit Assessment / MoBBo Setup: titles left, Back top-right.
+    var header := HBoxContainer.new()
+    panel.add_child(header)
+    var titles := VBoxContainer.new()
+    titles.add_theme_constant_override("separation", 2)
+    titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    header.add_child(titles)
+    titles.add_child(UiTheme.make_eyebrow("Hardware  ·  serial link"))
+    var title := UiTheme.make_heading("Board Diagnostics")
+    title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+    titles.add_child(title)
+    status = UiTheme.make_field_label("Press Auto connect, or pick the two ports and press Connect.")
     status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    panel.add_child(status)
+    titles.add_child(status)
+    var back := UiTheme.make_secondary_button("Back to Hub")
+    back.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+    back.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/hub/hub.tscn"))
+    header.add_child(back)
 
     var row := HBoxContainer.new()
     row.add_theme_constant_override("separation", 12)
@@ -75,23 +86,21 @@ func _ready() -> void:
 
     left_data = UiTheme.make_subheading("%s: waiting for data" % BoardData.board_title("left"))
     right_data = UiTheme.make_subheading("%s: waiting for data" % BoardData.board_title("right"))
+    left_data.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
     panel.add_child(left_data)
+    right_data.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
     panel.add_child(right_data)
     var tare_hint := UiTheme.make_field_label("Keep both boards unloaded while connecting: the first 20 samples per board are used for tare. Values are in kg.")
     tare_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     panel.add_child(tare_hint)
 
-    panel.add_child(UiTheme.make_subheading("Raw ADC readings (counts)"))
+    panel.add_child(UiTheme.make_eyebrow("Raw ADC readings (counts)"))
     adc_status = UiTheme.make_field_label("Waiting for board data")
     panel.add_child(adc_status)
     panel.add_child(UiTheme.make_field_label(BoardData.board_title("left")))
     panel.add_child(_make_adc_row(left_adc_labels))
     panel.add_child(UiTheme.make_field_label(BoardData.board_title("right")))
     panel.add_child(_make_adc_row(right_adc_labels))
-
-    var back := UiTheme.make_secondary_button("Back to Hub")
-    back.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/hub/hub.tscn"))
-    panel.add_child(back)
 
     SerialLink.status_changed.connect(func(text): UiTheme.set_status(status, text, "neutral"))
     SerialLink.error.connect(func(text): UiTheme.set_status(status, text, "error"))
